@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>m.ochu — mania</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#171717;color:#eee;font:14px Arial,Helvetica,sans-serif}
+.wrap{width:min(980px,95vw);margin:25px auto}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #383838;padding:0 2px 12px;margin-bottom:14px}
+h1{font-size:23px;font-weight:600;letter-spacing:-.5px;margin:0}h1 span{color:#e85b91}.stats{display:flex;gap:22px;color:#999;font-size:10px;font-weight:bold;letter-spacing:.5px;font-variant-numeric:tabular-nums}.stats b{display:block;color:#eee;font-size:16px;margin-top:3px}
+.layout{display:grid;grid-template-columns:230px minmax(0,620px);justify-content:center;gap:14px;align-items:start}
+.sidebar{border:1px solid #383838;background:#202020;padding:12px}.side-title{font-size:11px;color:#888;font-weight:bold;letter-spacing:1px;margin:1px 0 10px}
+.settings{border-top:1px solid #393939;margin-top:12px;padding-top:11px}
+.settings label{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:11px;margin:9px 0}
+.settings select,.settings input{width:90px;background:#171717;color:#eee;border:1px solid #444;padding:5px;font:11px Arial}
+.binds label{display:flex;align-items:center;justify-content:space-between;color:#aaa;font-size:11px;margin:6px 0}
+.binds .bind{width:42px;padding:5px 0;background:#292929;border:1px solid #555;color:#eee}
+.binds .bind.waiting{border-color:#e85b91;color:#e85b91}
+#bindStatus{font-size:10px;color:#777;line-height:1.4;margin:8px 0 0}
+.boot{position:fixed;inset:0;z-index:20;background:#111;display:flex;align-items:center;justify-content:center;text-align:center}
+.boot.off{display:none}.boot-inner{width:min(440px,90vw)}.boot-logo{font-size:46px;font-weight:bold;letter-spacing:-2px;margin-bottom:8px}.boot-logo span{color:#e85b91}
+.boot-sub{font-size:11px;color:#888;letter-spacing:2px;margin-bottom:28px}.boot-line{height:2px;background:#333;margin:20px 0;overflow:hidden}.boot-progress{height:100%;width:0;background:#e85b91}.boot-status{font-size:11px;color:#888;min-height:16px}.boot button{margin-top:22px;min-width:150px}
+
+.level{display:block;width:100%;text-align:left;background:#262626;border:1px solid #414141;color:#ddd;padding:10px 9px;margin:0 0 6px;cursor:pointer}
+.level:hover{border-color:#777}.level.active{border-color:#e85b91;background:#302229}.level strong{display:block;font-size:12px}.level small{display:block;color:#999;font-size:10px;margin-top:4px}.level .rank{float:right;color:#e85b91;font-size:11px;font-weight:bold}
+.track{border-top:1px solid #393939;margin-top:12px;padding-top:12px;color:#aaa;font-size:11px;line-height:1.55}.track b{color:#eee;font-size:12px}
+.stage{min-width:0}.songbar{height:44px;background:#222;border:1px solid #3c3c3c;border-bottom:0;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}.songbar strong{font-size:12px}.songbar span{font-size:11px;color:#999}
+.game{position:relative;height:min(72vh,620px);min-height:430px;background:#101010;border:1px solid #3c3c3c;overflow:hidden}
+.lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);padding:0 18%;gap:1px;background:#303030}.lane{position:relative;background:#171717;border-left:1px solid #292929;border-right:1px solid #292929}.lane:nth-child(even){background:#1b1b1b}
+.note{position:absolute;left:6%;width:88%;height:17px;background:#e8e8e8;top:0;border-radius:1px;box-shadow:0 1px 3px #000}.note.long{height:44px;background:#d7d7d7}
+.hitline{position:absolute;left:18%;right:18%;bottom:76px;height:2px;background:#e85b91;z-index:3}.keyrow{position:absolute;left:18%;right:18%;bottom:15px;height:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;z-index:4}.key{border:1px solid #555;background:#292929;display:grid;place-items:center;color:#bbb;font-weight:600;font-size:15px}.key.down{background:#e85b91;color:#fff}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#101010ed;text-align:center;padding:25px}.overlay.hidden{display:none}.box{max-width:390px}.box h2{font-size:25px;font-weight:500;margin:0 0 10px}.box h2 span{color:#e85b91}.box p{color:#aaa;line-height:1.6}
+button{border:1px solid #e85b91;background:#e85b91;color:#171717;font-weight:bold;font-size:13px;padding:10px 28px;cursor:pointer}button:hover{background:#f178a6}
+.hint{color:#777;text-align:center;margin:10px 0 0;font-size:11px}#judge{position:absolute;top:35%;width:100%;text-align:center;font-weight:bold;font-size:19px;color:#eee;pointer-events:none;z-index:4}
+@media(max-width:760px){.wrap{width:96vw;margin:14px auto}.layout{grid-template-columns:170px minmax(0,1fr);gap:8px}.sidebar{padding:8px}.level{padding:8px 6px}.stats{gap:9px}.game{min-height:420px;height:65vh}.lanes{padding:0 10%}.keyrow,.hitline{left:10%;right:10%}}
+@media(max-width:600px){
+ body{overflow:hidden}
+ .wrap,.layout,.boot{display:none!important}
+ .device-block{display:flex!important}
+}
+.device-block{display:none;position:fixed;inset:0;z-index:50;background:#171717;color:#eee;align-items:center;justify-content:center;text-align:center;padding:30px}
+.device-block div{max-width:330px}.device-block h2{font-size:22px;font-weight:500}.device-block p{color:#999;line-height:1.6;font-size:13px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+<h1>m<span>.</span>ochu <small style="font-size:11px;color:#888;font-weight:400">mania</small></h1>
+<div class="stats"><div>SCORE<b id="score">0000000</b></div><div>COMBO<b id="combo">0</b></div><div>ACCURACY<b id="acc">100.00%</b></div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+<div class="side-title">SELECT DIFFICULTY</div>
+<div id="levels"></div>
+<div class="track"><b id="trackName">Neon Circuit</b><br><span id="trackInfo">Original practice chart · 4K</span><br><br>Original charts with increasing speed and density.</div>
+<div class="settings">
+<div class="side-title">SETTINGS</div>
+<label>Scroll speed <select id="scrollSpeed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option><option value="1.4">Very fast</option></select></label>
+<label>Hit sounds <input type="checkbox" id="hitSounds" checked style="width:auto"></label>
+<label>Show key labels <input type="checkbox" id="showKeys" checked style="width:auto"></label>
+<div class="side-title" style="margin-top:13px">KEY BINDINGS</div>
+<div class="binds">
+ <label>Lane 1 <button class="bind" data-lane="0" type="button">D</button></label>
+ <label>Lane 2 <button class="bind" data-lane="1" type="button">F</button></label>
+ <label>Lane 3 <button class="bind" data-lane="2" type="button">J</button></label>
+ <label>Lane 4 <button class="bind" data-lane="3" type="button">K</button></label>
+ <p id="bindStatus">Click a key, then press a new key.</p>
+</div>
+</div>
+</aside>
+<section class="stage">
+<div class="songbar"><strong id="songTitle">NEON CIRCUIT</strong><span id="songDiff">EASY · 1.5★</span></div>
+<div class="game" id="game">
+<div class="lanes"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div></div>
+<div id="judge"></div><div class="hitline"></div>
+<div class="keyrow"><div class="key">D</div><div class="key">F</div><div class="key">J</div><div class="key">K</div></div>
+<div class="overlay" id="overlay"><div class="box"><h2>m<span>.</span>ochu mania</h2><p id="intro">Choose a difficulty on the left, then hit the notes when they reach the pink line.<br><b>D · F · J · K</b></p><button id="start">PLAY</button></div></div>
+</div>
+<p class="hint">D&nbsp; F&nbsp; J&nbsp; K &nbsp;·&nbsp; ESC pause &nbsp;·&nbsp; 4K &nbsp;·&nbsp; HERGESTELLT VON CANXINC</p>
+</section>
+</div>
+</main>
+<div class="device-block"><div><h2>m<span style="color:#e85b91">.</span>ochu</h2><p>m.ochu is designed for PC and tablet only. Please open it on a wider screen. Keyboard input is required to play.</p><small style="display:block;margin-top:22px;color:#777;letter-spacing:1px">MADE BY CANXINC</small></div></div>
+<div class="boot" id="boot">
+ <div class="boot-inner">
+  <div class="boot-logo">m<span>.</span>ochu</div>
+  <div class="boot-sub">MANIA CLIENT · BUILD 01<br><span style="letter-spacing:1px;color:#777">HERGESTELLT VON CANXINC</span></div>
+  <div class="boot-status" id="bootStatus">Initializing m.ochu...</div>
+  <div class="boot-line"><div class="boot-progress" id="bootProgress"></div></div>
+  <button id="bootButton" disabled>BOOTING...</button>
+ </div>
+</div>
+<script>
+(()=>{
+const levels=[
+ {name:"Easy",stars:"1.5★",bpm:105,step:610,extra:0,burst:0,track:"Neon Circuit"},
+ {name:"Normal",stars:"3★",bpm:145,step:410,extra:1,burst:0,track:"Glass Horizon"},
+ {name:"Hard",stars:"5★",bpm:185,step:290,extra:2,burst:1,track:"Voltage Rush"},
+ {name:"Insane",stars:"7★",bpm:220,step:205,extra:3,burst:2,track:"Fractured Signal"},
+ {name:"Deadly",stars:"9.5★",bpm:260,step:145,extra:4,burst:3,track:"Hyperdrive"},
+ {name:"Super Dead Extreme",stars:"12★",bpm:300,step:105,extra:5,burst:5,track:"CHAOS ENGINE"}
+];
+const lanes=[...document.querySelectorAll('.lane')],keys=[...document.querySelectorAll('.key')],overlay=document.getElementById('overlay'),judge=document.getElementById('judge');
+const scoreEl=document.getElementById('score'),comboEl=document.getElementById('combo'),accEl=document.getElementById('acc');
+let selected=0,chart=[],notes=[],spawn=0,running=false,raf=0,startTime=0,score=0,combo=0,total=0,points=0;
+let scrollMultiplier=1;
+let bindings=['d','f','j','k'],waitingLane=null;
+const keyMap={},hitY=()=>document.getElementById('game').clientHeight-85;
+function refreshBindings(){for(const k in keyMap)delete keyMap[k];bindings.forEach((k,i)=>keyMap[k]=i);document.querySelectorAll('.bind').forEach((b,i)=>b.textContent=bindings[i].toUpperCase());keys.forEach((el,i)=>el.textContent=bindings[i].toUpperCase());}
+document.querySelectorAll('.bind').forEach(b=>b.addEventListener('click',()=>{waitingLane=Number(b.dataset.lane);document.querySelectorAll('.bind').forEach(x=>x.classList.remove('waiting'));b.classList.add('waiting');document.getElementById('bindStatus').textContent='Press a key for Lane '+(waitingLane+1)+'...';}));
+function buildChart(l){
+ chart=[];let seed=17+l*91;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const step=levels[l].step;let t=1000,lastLane=1;
+ while(t<42000){
+   let lane=Math.floor(rand()*4);if(lane===lastLane&&rand()<.65)lane=(lane+1+Math.floor(rand()*3))%4;
+   chart.push({t,lane});lastLane=lane;
+   if(l>=1&&rand()<l*.105)chart.push({t:t+step*.48,lane:(lane+1+Math.floor(rand()*3))%4});
+   if(l>=2&&rand()<l*.07)chart.push({t:t+step*.24,lane:(lane+2)%4});
+   if(l>=3&&rand()<.28)chart.push({t:t+step*.72,lane:(lane+1)%4});
+   if(l>=4&&rand()<.24)chart.push({t:t+step*.35,lane:(lane+3)%4});
+   if(l===5&&rand()<.28){chart.push({t:t+step*.18,lane:(lane+1)%4},{t:t+step*.36,lane:(lane+3)%4});}
+   t+=step;
+ }
+ chart.sort((a,b)=>a.t-b.t);
+}
+function renderLevels(){
+ const holder=document.getElementById('levels');holder.innerHTML='';
+ levels.forEach((l,i)=>{const b=document.createElement('button');b.className='level'+(i===selected?' active':'');b.innerHTML=`<span class="rank">${l.stars}</span><strong>${l.name}</strong><small>${l.bpm} BPM · 4K</small>`;b.onclick=()=>select(i);holder.appendChild(b);});
+}
+function select(i){if(running)return;selected=i;const l=levels[i];document.getElementById('songTitle').textContent=l.track.toUpperCase();document.getElementById('songDiff').textContent=l.name.toUpperCase()+' · '+l.stars;document.getElementById('trackName').textContent=l.track;document.getElementById('trackInfo').textContent='Original chart · '+l.bpm+' BPM · 4K';document.getElementById('intro').innerHTML='Difficulty: <b>'+l.name+'</b><br>'+l.bpm+' BPM · '+l.stars+'<br><br>Hit notes on the pink line.<br><b>D · F · J · K</b>';renderLevels();}
+function reset(){notes.forEach(n=>n.el.remove());notes=[];buildChart(selected);spawn=0;score=combo=total=points=0;update();startTime=performance.now();}
+function update(){scoreEl.textContent=String(score).padStart(7,'0');comboEl.textContent=combo;accEl.textContent=(total?points/total/3:100).toFixed(2)+'%';}
+function flash(s){judge.textContent=s;clearTimeout(flash.timer);flash.timer=setTimeout(()=>judge.textContent='',240);}
+function makeNote(item){const el=document.createElement('div');el.className='note';lanes[item.lane].appendChild(el);notes.push({lane:item.lane,el,target:item.t,y:-20});}
+function frame(now){if(!running)return;const elapsed=now-startTime;while(spawn<chart.length&&chart[spawn].t<=elapsed+1450)makeNote(chart[spawn++]);const speed=(.34+selected*.025)*scrollMultiplier;
+ for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.y=hitY()-(n.target-elapsed)*speed;n.el.style.transform=`translateY(${n.y}px)`;if(n.y>hitY()+30){n.el.remove();notes.splice(i,1);total++;combo=0;update();flash('MISS');}}
+ if(elapsed>43500){finish();return;}raf=requestAnimationFrame(frame);}
+function hit(lane){if(!running)return;const elapsed=performance.now()-startTime;let best=null,delta=1e9;for(const n of notes){if(n.lane!==lane)continue;const d=Math.abs(n.target-elapsed);if(d<delta){delta=d;best=n;}}
+ if(best&&delta<160){best.el.remove();notes.splice(notes.indexOf(best),1);total++;let v,label;if(delta<38){v=300;label='PERFECT';}else if(delta<82){v=200;label='GREAT';}else{v=100;label='GOOD';}points+=v;score+=v+combo*3;combo++;update();flash(label);playHitSound();}else{combo=0;update();flash('');}}
+function begin(){reset();running=true;overlay.classList.add('hidden');raf=requestAnimationFrame(frame);}
+function finish(){running=false;cancelAnimationFrame(raf);overlay.classList.remove('hidden');overlay.querySelector('h2').textContent='SONG CLEAR';document.getElementById('intro').innerHTML='Score: <b>'+score+'</b><br>Combo: <b>'+combo+'</b><br>Accuracy: <b>'+accEl.textContent+'</b>';document.getElementById('start').textContent='PLAY AGAIN';}
+document.getElementById('start').onclick=begin;
+function playHitSound(){if(!document.getElementById('hitSounds').checked)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!window._mAudio)window._mAudio=new C();const c=window._mAudio,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=720;g.gain.setValueAtTime(.035,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.055);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06);}catch(e){}}
+document.getElementById('scrollSpeed').onchange=e=>scrollMultiplier=Number(e.target.value);
+document.getElementById('showKeys').onchange=e=>document.querySelector('.keyrow').style.display=e.target.checked?'grid':'none';
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+if(waitingLane!==null){if(k==='escape'){waitingLane=null;document.getElementById('bindStatus').textContent='Key change cancelled.';document.querySelectorAll('.bind').forEach(x=>x.classList.remove('waiting'));return;}if(k.length===1&&!bindings.some((v,i)=>v===k&&i!==waitingLane)){bindings[waitingLane]=k;waitingLane=null;refreshBindings();document.querySelectorAll('.bind').forEach(x=>x.classList.remove('waiting'));document.getElementById('bindStatus').textContent='Key bindings updated.';}else{document.getElementById('bindStatus').textContent='That key is already used or not supported.';}return;}
+if(keyMap[k]!==undefined){e.preventDefault();keys[keyMap[k]].classList.add('down');if(!e.repeat)hit(keyMap[k]);}if(e.key==='Escape'&&running){running=false;cancelAnimationFrame(raf);overlay.classList.remove('hidden');overlay.querySelector('h2').textContent='PAUSED';document.getElementById('intro').textContent='Press play to restart this chart.';document.getElementById('start').textContent='RESTART';}});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(keyMap[k]!==undefined)keys[keyMap[k]].classList.remove('down');});
+refreshBindings();renderLevels();select(0);
+const boot=document.getElementById('boot'),bootStatus=document.getElementById('bootStatus'),bootProgress=document.getElementById('bootProgress'),bootButton=document.getElementById('bootButton');
+const bootSteps=['Loading interface...','Preparing 4K mode...','Loading difficulty list...','Checking input bindings...','m.ochu is ready.'];
+let step=0;const bootTimer=setInterval(()=>{step++;bootStatus.textContent=bootSteps[Math.min(step,bootSteps.length-1)];bootProgress.style.width=(step/4*100)+'%';if(step>=4){clearInterval(bootTimer);bootButton.disabled=false;bootButton.textContent='START m.ochu';}},360);
+bootButton.onclick=()=>{boot.classList.add('off');};
+})();
+</script>
+</body>
+</html>
