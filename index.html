@@ -27,7 +27,7 @@ h1{font-size:23px;font-weight:600;letter-spacing:-.5px;margin:0}h1 span{color:#e
 .stage{min-width:0}.songbar{height:44px;background:#222;border:1px solid #3c3c3c;border-bottom:0;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}.songbar strong{font-size:12px}.songbar span{font-size:11px;color:#999}
 .game{position:relative;height:min(72vh,620px);min-height:430px;background:#101010;border:1px solid #3c3c3c;overflow:hidden}
 .lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);padding:0 18%;gap:1px;background:#303030}.lane{position:relative;background:#171717;border-left:1px solid #292929;border-right:1px solid #292929}.lane:nth-child(even){background:#1b1b1b}
-.note{position:absolute;left:6%;width:88%;height:17px;background:#e8e8e8;top:0;border-radius:1px;box-shadow:0 1px 3px #000}.note.long{height:44px;background:#d7d7d7}
+.note{position:absolute;left:6%;width:88%;height:17px;background-color:#e8e8e8;background-image:var(--skin-image,none);background-position:center;background-repeat:no-repeat;background-size:var(--skin-size,100%) 100%;top:0;border-radius:1px;box-shadow:0 1px 3px #000}.note.long{height:44px;background-color:#d7d7d7}
 .hitline{position:absolute;left:18%;right:18%;bottom:76px;height:2px;background:#e85b91;z-index:3}.keyrow{position:absolute;left:18%;right:18%;bottom:15px;height:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;z-index:4}.key{border:1px solid #555;background:#292929;display:grid;place-items:center;color:#bbb;font-weight:600;font-size:15px}.key.down{background:#e85b91;color:#fff}
 .overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#101010ed;text-align:center;padding:25px}.overlay.hidden{display:none}.box{max-width:390px}.box h2{font-size:25px;font-weight:500;margin:0 0 10px}.box h2 span{color:#e85b91}.box p{color:#aaa;line-height:1.6}
 button{border:1px solid #e85b91;background:#e85b91;color:#171717;font-weight:bold;font-size:13px;padding:10px 28px;cursor:pointer}button:hover{background:#f178a6}
@@ -58,6 +58,19 @@ button{border:1px solid #e85b91;background:#e85b91;color:#171717;font-weight:bol
 <label>Scroll speed <select id="scrollSpeed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option><option value="1.4">Very fast</option></select></label>
 <label>Hit sounds <input type="checkbox" id="hitSounds" checked style="width:auto"></label>
 <label>Show key labels <input type="checkbox" id="showKeys" checked style="width:auto"></label>
+<div class="side-title" style="margin-top:15px">SKIN CUSTOMISATION</div>
+<label>PNG skin <input id="skinFile" type="file" accept="image/png" style="width:145px"></label>
+<div style="display:flex;align-items:center;gap:9px;margin:8px 0;color:#888;font-size:10px">
+ <div id="skinPreview" style="width:62px;height:42px;border:1px solid #555;background:#292929 center/contain no-repeat;display:grid;place-items:center">PREVIEW</div>
+ <span id="skinName">No skin loaded</span>
+</div>
+<label>Skin size <input id="skinSize" type="range" min="40" max="200" value="100" style="width:110px"></label>
+<label>Reset skin <button type="button" id="resetSkin" class="bind" style="width:auto;padding:5px 8px">RESET</button></label>
+<div class="side-title" style="margin-top:15px">MUSIC</div>
+<label>Audio file <input id="musicFile" type="file" accept="audio/*" style="width:145px"></label>
+<div id="musicName" style="font-size:10px;color:#888;margin:6px 0">No music loaded — add an MP3, OGG or WAV.</div>
+<label>Music volume <input id="musicVolume" type="range" min="0" max="100" value="70" style="width:110px"></label>
+<button type="button" id="musicTest" class="bind" style="width:auto;padding:5px 8px">TEST MUSIC</button>
 <div class="side-title" style="margin-top:13px">KEY BINDINGS</div>
 <div class="binds">
  <label>Lane 1 <button class="bind" data-lane="0" type="button">D</button></label>
@@ -153,6 +166,92 @@ const bootSteps=['Loading interface...','Preparing 4K mode...','Loading difficul
 let step=0;const bootTimer=setInterval(()=>{step++;bootStatus.textContent=bootSteps[Math.min(step,bootSteps.length-1)];bootProgress.style.width=(step/4*100)+'%';if(step>=4){clearInterval(bootTimer);bootButton.disabled=false;bootButton.textContent='START m.ochu';}},360);
 bootButton.onclick=()=>{boot.classList.add('off');};
 })();
+
+// PNG note skin, live preview, adjustable size and user-selected music.
+let skinObjectUrl=null, musicObjectUrl=null;
+const skinFile=document.getElementById('skinFile');
+const skinPreview=document.getElementById('skinPreview');
+const skinName=document.getElementById('skinName');
+const skinSize=document.getElementById('skinSize');
+const musicFile=document.getElementById('musicFile');
+const musicName=document.getElementById('musicName');
+const musicAudio=new Audio();
+musicAudio.preload='auto';
+musicAudio.volume=.7;
+
+function applySkinSize(){
+ const size=Number(skinSize.value);
+ document.documentElement.style.setProperty('--skin-size',size+'%');
+ skinPreview.style.backgroundSize=size+'% 100%';
+}
+skinSize.addEventListener('input',applySkinSize);
+skinFile.addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];
+ if(!file)return;
+ if(file.type!=='image/png'){skinName.textContent='Please select a PNG image.';skinFile.value='';return;}
+ if(skinObjectUrl)URL.revokeObjectURL(skinObjectUrl);
+ skinObjectUrl=URL.createObjectURL(file);
+ document.documentElement.style.setProperty('--skin-image','url("'+skinObjectUrl+'")');
+ skinPreview.style.backgroundImage='url("'+skinObjectUrl+'")';
+ skinPreview.textContent='';
+ skinName.textContent=file.name;
+ applySkinSize();
+});
+document.getElementById('resetSkin').addEventListener('click',()=>{
+ document.documentElement.style.setProperty('--skin-image','none');
+ skinPreview.style.backgroundImage='none';
+ skinPreview.textContent='PREVIEW';
+ skinName.textContent='No skin loaded';
+ skinFile.value='';
+ if(skinObjectUrl){URL.revokeObjectURL(skinObjectUrl);skinObjectUrl=null;}
+});
+musicFile.addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];
+ if(!file)return;
+ if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+ musicObjectUrl=URL.createObjectURL(file);
+ musicAudio.src=musicObjectUrl;
+ musicName.textContent=file.name;
+ musicAudio.load();
+ document.getElementById('musicTest').textContent='TEST MUSIC';
+});
+const musicVolume=document.getElementById('musicVolume');
+musicVolume.addEventListener('input',()=>musicAudio.volume=Number(musicVolume.value)/100);
+document.getElementById('musicTest').addEventListener('click',async()=>{
+ if(!musicAudio.src){musicName.textContent='Choose an audio file first.';return;}
+ try{
+  if(musicAudio.paused){
+   musicAudio.currentTime=0;
+   await musicAudio.play();
+   document.getElementById('musicTest').textContent='STOP MUSIC';
+  }else{
+   musicAudio.pause();musicAudio.currentTime=0;
+   document.getElementById('musicTest').textContent='TEST MUSIC';
+  }
+ }catch(err){musicName.textContent='Could not play this file. Try MP3, OGG or WAV.';}
+});
+const originalBegin=begin;
+begin=function(){
+ if(musicAudio.src){
+  musicAudio.currentTime=0;
+  musicAudio.volume=Number(musicVolume.value)/100;
+  musicAudio.play().then(()=>{document.getElementById('musicTest').textContent='STOP MUSIC';})
+   .catch(()=>{musicName.textContent='Tap PLAY to start the music.';});
+ }
+ originalBegin();
+};
+const originalFinish=finish;
+finish=function(){
+ musicAudio.pause();
+ document.getElementById('musicTest').textContent='TEST MUSIC';
+ originalFinish();
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!musicAudio.paused){
+  musicAudio.pause();
+  document.getElementById('musicTest').textContent='TEST MUSIC';
+ }
+});
 </script>
 </body>
 </html>
