@@ -1,331 +1,93 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>m.ochu — mania</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>m.ochu — 4K rhythm</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#171717;color:#eee;font:14px Arial,Helvetica,sans-serif}
-.wrap{width:min(980px,95vw);margin:25px auto}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #383838;padding:0 2px 12px;margin-bottom:14px}
-h1{font-size:23px;font-weight:600;letter-spacing:-.5px;margin:0}h1 span{color:#e85b91}.stats{display:flex;gap:22px;color:#999;font-size:10px;font-weight:bold;letter-spacing:.5px;font-variant-numeric:tabular-nums}.stats b{display:block;color:#eee;font-size:16px;margin-top:3px}
-.layout{display:grid;grid-template-columns:230px minmax(0,620px);justify-content:center;gap:14px;align-items:start}
-.sidebar{border:1px solid #383838;background:#202020;padding:12px}.side-title{font-size:11px;color:#888;font-weight:bold;letter-spacing:1px;margin:1px 0 10px}
-.settings{border-top:1px solid #393939;margin-top:12px;padding-top:11px}
-.settings label{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:11px;margin:9px 0}
-.settings select,.settings input{width:90px;background:#171717;color:#eee;border:1px solid #444;padding:5px;font:11px Arial}
-.binds label{display:flex;align-items:center;justify-content:space-between;color:#aaa;font-size:11px;margin:6px 0}
-.binds .bind{width:42px;padding:5px 0;background:#292929;border:1px solid #555;color:#eee}
-.binds .bind.waiting{border-color:#e85b91;color:#e85b91}
-#bindStatus{font-size:10px;color:#777;line-height:1.4;margin:8px 0 0}
-.boot{position:fixed;inset:0;z-index:20;background:#111;display:flex;align-items:center;justify-content:center;text-align:center}
-.boot.off{display:none}.boot-inner{width:min(440px,90vw)}.boot-logo{font-size:46px;font-weight:bold;letter-spacing:-2px;margin-bottom:8px}.boot-logo span{color:#e85b91}
-.boot-sub{font-size:11px;color:#888;letter-spacing:2px;margin-bottom:28px}.boot-line{height:2px;background:#333;margin:20px 0;overflow:hidden}.boot-progress{height:100%;width:0;background:#e85b91}.boot-status{font-size:11px;color:#888;min-height:16px}.boot button{margin-top:22px;min-width:150px}
-
-.level{display:block;width:100%;text-align:left;background:#262626;border:1px solid #414141;color:#ddd;padding:10px 9px;margin:0 0 6px;cursor:pointer}
-.level:hover{border-color:#777}.level.active{border-color:#e85b91;background:#302229}.level strong{display:block;font-size:12px}.level small{display:block;color:#999;font-size:10px;margin-top:4px}.level .rank{float:right;color:#e85b91;font-size:11px;font-weight:bold}
-.track{border-top:1px solid #393939;margin-top:12px;padding-top:12px;color:#aaa;font-size:11px;line-height:1.55}.track b{color:#eee;font-size:12px}
-.stage{min-width:0}.songbar{height:44px;background:#222;border:1px solid #3c3c3c;border-bottom:0;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}.songbar strong{font-size:12px}.songbar span{font-size:11px;color:#999}
-.game{position:relative;height:min(72vh,620px);min-height:430px;background:#101010;border:1px solid #3c3c3c;overflow:hidden}
-.lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);padding:0 18%;gap:1px;background:#303030}.lane{position:relative;background:#171717;border-left:1px solid #292929;border-right:1px solid #292929}.lane:nth-child(even){background:#1b1b1b}
-.note{position:absolute;left:6%;width:88%;height:17px;background-color:#e8e8e8;background-image:var(--skin-image,none);background-position:center;background-repeat:no-repeat;background-size:var(--skin-size,100%) 100%;top:0;border-radius:1px;box-shadow:0 1px 3px #000}.note.long{height:44px;background-color:#d7d7d7}
-.hitline{position:absolute;left:18%;right:18%;bottom:76px;height:2px;background:#e85b91;z-index:3}.keyrow{position:absolute;left:18%;right:18%;bottom:15px;height:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;z-index:4}.key{border:1px solid #555;background:#292929;display:grid;place-items:center;color:#bbb;font-weight:600;font-size:15px}.key.down{background:#e85b91;color:#fff}
-.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#101010ed;text-align:center;padding:25px}.overlay.hidden{display:none}.box{max-width:390px}.box h2{font-size:25px;font-weight:500;margin:0 0 10px}.box h2 span{color:#e85b91}.box p{color:#aaa;line-height:1.6}
-button{border:1px solid #e85b91;background:#e85b91;color:#171717;font-weight:bold;font-size:13px;padding:10px 28px;cursor:pointer}button:hover{background:#f178a6}
-.hint{color:#777;text-align:center;margin:10px 0 0;font-size:11px}#judge{position:absolute;top:35%;width:100%;text-align:center;font-weight:bold;font-size:19px;color:#eee;pointer-events:none;z-index:4}
-@media(max-width:760px){.wrap{width:96vw;margin:14px auto}.layout{grid-template-columns:170px minmax(0,1fr);gap:8px}.sidebar{padding:8px}.level{padding:8px 6px}.stats{gap:9px}.game{min-height:420px;height:65vh}.lanes{padding:0 10%}.keyrow,.hitline{left:10%;right:10%}}
-@media(max-width:600px){
- body{overflow:hidden}
- .wrap,.layout,.boot{display:none!important}
- .device-block{display:flex!important}
-}
-.device-block{display:none;position:fixed;inset:0;z-index:50;background:#171717;color:#eee;align-items:center;justify-content:center;text-align:center;padding:30px}
-.device-block div{max-width:330px}.device-block h2{font-size:22px;font-weight:500}.device-block p{color:#999;line-height:1.6;font-size:13px}
-
-
-/* Fullscreen play view: keep the live accuracy HUD visible like a rhythm-game overlay. */
-:fullscreen{background:#101010}
-body.fullscreen-mode{overflow:hidden;background:#101010}
-body.fullscreen-mode .wrap{width:100%;height:100vh;margin:0;padding:0 12px;display:flex;flex-direction:column}
-body.fullscreen-mode .top{flex:0 0 auto;margin:0;padding:9px 5px;border-bottom:1px solid #333;position:relative;z-index:8}
-body.fullscreen-mode .layout{display:block;flex:1;min-height:0}
-body.fullscreen-mode .sidebar{display:none}
-body.fullscreen-mode .stage{height:100%;display:flex;flex-direction:column}
-body.fullscreen-mode .songbar{flex:0 0 38px}
-body.fullscreen-mode .game{height:auto;min-height:0;flex:1;border-top:0}
-body.fullscreen-mode .hint{display:none}
-body.fullscreen-mode .stats{gap:18px}
-body.fullscreen-mode .stats>div{font-size:10px}
-body.fullscreen-mode .stats b{font-size:17px}
-@media(max-width:700px){
- body.fullscreen-mode .top{gap:8px;flex-wrap:wrap}
- body.fullscreen-mode h1{font-size:18px}
- body.fullscreen-mode .stats{gap:10px}
- body.fullscreen-mode .stats b{font-size:14px}
- #fullscreenToggle{font-size:10px;padding:5px 7px!important}
-}
-
-</style>
-</head>
+:root{--pink:#f05b9a;--cyan:#62d9e8;--bg:#11131a;--panel:#1b1e29;--line:#343949;--text:#f4f5fa;--muted:#9ba2b4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif}button,select,input{font:inherit}button{cursor:pointer}
+#app{min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#293044 0,#11131a 55%);padding:16px 22px}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;margin-bottom:16px}
+.brand{font-size:25px;font-weight:900;letter-spacing:-1.5px}.brand i{font-style:normal;color:var(--pink)}.sub{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:2px}
+.hud{display:flex;gap:26px}.metric{font-size:9px;color:var(--muted);letter-spacing:1px;text-align:right}.metric b{display:block;color:white;font-size:19px;letter-spacing:0;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:260px minmax(420px,1fr) 220px;gap:14px;max-width:1450px;margin:auto}
+.panel{background:#1b1e29eF;border:1px solid var(--line);border-radius:8px;overflow:hidden}.panelhead{padding:13px 15px;border-bottom:1px solid var(--line);font-size:10px;font-weight:800;letter-spacing:1.6px;color:#b8bfd0}
+.songlist{padding:8px;display:grid;gap:6px}.song{width:100%;text-align:left;border:1px solid transparent;border-radius:5px;background:#ffffff06;color:white;padding:11px 12px}.song:hover{background:#ffffff0d}.song.active{border-color:var(--pink);background:#f05b9a16}.song strong{display:block;font-size:12px}.song small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.stars{float:right;color:#ffd27a;font-size:10px}
+.settings{padding:12px 14px}.setting{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;color:#b9c0d0;font-size:11px}.setting select,.setting input[type=number]{max-width:112px;background:#10131c;color:white;border:1px solid #454c60;border-radius:4px;padding:6px}.setting input[type=checkbox]{accent-color:var(--pink)}.keybtn{background:#303647;border:1px solid #4b5368;color:white;border-radius:4px;padding:5px 12px;min-width:40px}.keybtn.wait{border-color:var(--pink);color:var(--pink)}
+.center{min-width:0}.trackhead{height:52px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;background:#1b1e29;border:1px solid var(--line);border-radius:8px 8px 0 0}.trackhead strong{font-size:13px}.trackhead small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.trackmeta{color:var(--muted);font-size:10px;text-align:right}
+#playfield{height:min(75vh,720px);min-height:440px;position:relative;overflow:hidden;background:linear-gradient(180deg,#0e111a,#151a27);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;touch-action:manipulation}
+#columns{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);width:min(600px,80%);margin:auto;background:#080b12;border-left:1px solid #ffffff22;border-right:1px solid #ffffff22}
+.lane{position:relative;border-right:1px solid #ffffff13;background:linear-gradient(90deg,#ffffff05,transparent 35%,#ffffff04)}.lane:nth-child(even){background-color:#ffffff04}.lane:last-child{border:0}
+.lane:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 80%,#f05b9a0b);pointer-events:none}
+.note{position:absolute;left:5%;width:90%;height:14px;border-radius:3px;background:linear-gradient(180deg,#fff,#a9d8ff 55%,#5f83dc);box-shadow:0 0 12px #80aaff66, inset 0 1px #fff;z-index:2}
+.note.long{height:48px;background:linear-gradient(180deg,#fff,#b5a5ff 30%,#7861c8);box-shadow:0 0 12px #9a7cff66}
+#judgeline{position:absolute;left:10%;right:10%;bottom:88px;height:3px;background:var(--pink);box-shadow:0 0 12px var(--pink);z-index:3}
+#keycaps{position:absolute;left:10%;right:10%;bottom:15px;height:62px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;z-index:4}
+.keycap{display:grid;place-items:center;background:linear-gradient(#30384b,#202635);border:1px solid #65718d;border-radius:4px;color:#e8ebf5;font-weight:800;font-size:15px;box-shadow:0 3px #10131c}.keycap.pressed{background:linear-gradient(#f68bb8,#c63c7a);border-color:#ffd5e5;box-shadow:0 0 18px #f05b9a99;color:white;transform:translateY(2px)}
+#judgeText{position:absolute;top:31%;left:0;right:0;text-align:center;font-size:26px;font-weight:900;font-style:italic;letter-spacing:1px;text-shadow:0 2px 12px #000;pointer-events:none;z-index:5;opacity:0}
+#comboText{position:absolute;top:39%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;text-shadow:0 2px 12px #000;pointer-events:none;z-index:5}
+#overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#090c14d9;text-align:center;padding:20px}.hidden{display:none!important}.modal{max-width:400px}.modal h2{font-size:30px;margin:0 0 8px}.modal p{color:#b4bbcb;line-height:1.5;font-size:12px}.primary{background:var(--pink);color:#17131a;border:0;border-radius:5px;padding:11px 28px;font-weight:900}.secondary{background:#303647;color:white;border:1px solid #566078;border-radius:5px;padding:9px 16px;font-weight:700;margin-left:7px}
+.rightbox{padding:14px}.rightbox h3{font-size:10px;letter-spacing:1.5px;color:#b8bfd0;margin:0 0 12px}.grade{font-size:54px;font-weight:950;color:var(--cyan);text-align:center;margin:15px 0 2px}.gradecaption{text-align:center;color:var(--muted);font-size:9px;letter-spacing:2px}.judges{display:grid;gap:9px;margin-top:18px}.judgeRow{display:flex;justify-content:space-between;font-size:11px;color:#bfc5d3}.judgeRow b{color:white;font-variant-numeric:tabular-nums}.hint{color:#81899b;font-size:10px;line-height:1.5;margin-top:14px}
+#boot{position:fixed;inset:0;background:#0d1018;z-index:30;display:grid;place-items:center;text-align:center}.bootbrand{font-size:52px;font-weight:950;letter-spacing:-3px}.bootbrand i{color:var(--pink);font-style:normal}.bootmsg{color:#aab1c1;font-size:11px;letter-spacing:2px;margin:12px}.bar{width:260px;height:3px;background:#2c3343;margin:25px auto;overflow:hidden}.bar span{display:block;width:0;height:100%;background:var(--pink);transition:width .3s}.bootbtn{margin-top:5px}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#242b3b;border:1px solid #4b5670;color:white;border-radius:5px;padding:8px 14px;font-size:11px;z-index:40;display:none}
+@media(max-width:1050px){main{grid-template-columns:220px minmax(360px,1fr)}.rightpanel{display:none}}
+@media(max-width:700px){#app{padding:8px}main{display:block}.leftpanel{display:none}.hud{gap:10px}.metric b{font-size:15px}#playfield{height:72vh;min-height:400px}}
+</style></head>
 <body>
-<main class="wrap">
-<header class="top">
-<h1>m<span>.</span>ochu <small style="font-size:11px;color:#888;font-weight:400">mania</small></h1>
-<div class="stats"><div>SCORE<b id="score">0000000</b></div><div>COMBO<b id="combo">0</b></div><div>ACCURACY<b id="acc">100.00%</b></div></div>
-<button type="button" id="fullscreenToggle" style="background:#292929;color:#eee;border:1px solid #555;padding:7px 10px;cursor:pointer">FULLSCREEN</button>
-</header>
-<div class="layout">
-<aside class="sidebar">
-<div class="side-title">SELECT DIFFICULTY</div>
-<div id="levels"></div>
-<div class="track"><b id="trackName">Neon Circuit</b><br><span id="trackInfo">Original practice chart · 4K</span><br><br>Original charts with increasing speed and density.</div>
-<div class="settings">
-<div class="side-title">SETTINGS</div>
-<label>Scroll speed <select id="scrollSpeed"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option><option value="1.4">Very fast</option></select></label>
-<label>Hit sounds <input type="checkbox" id="hitSounds" checked style="width:auto"></label>
-<label>Show key labels <input type="checkbox" id="showKeys" checked style="width:auto"></label>
-<div class="side-title" style="margin-top:15px">SKIN CUSTOMISATION</div>
-<label>PNG skin <input id="skinFile" type="file" accept="image/png" style="width:145px"></label>
-<div style="display:flex;align-items:center;gap:9px;margin:8px 0;color:#888;font-size:10px">
- <div id="skinPreview" style="width:62px;height:42px;border:1px solid #555;background:#292929 center/contain no-repeat;display:grid;place-items:center">PREVIEW</div>
- <span id="skinName">No skin loaded</span>
+<div id="boot"><div><div class="bootbrand">m<i>.</i>ochu</div><div class="bootmsg">4K RHYTHM CLIENT · MADE BY CANXINC</div><div class="bar"><span id="bootbar"></span></div><button class="primary bootbtn" id="bootstart" disabled>INITIALIZING...</button></div></div>
+<div id="app">
+<header><div><div class="brand">m<i>.</i>ochu</div><div class="sub">4K RHYTHM · MADE BY CANXINC</div></div><div class="hud">
+<div class="metric">SCORE<b id="score">0000000</b></div><div class="metric">ACCURACY<b id="accuracy">100.00%</b></div><div class="metric">COMBO<b id="combo">0x</b></div>
+</div></header>
+<main>
+<aside class="panel leftpanel"><div class="panelhead">SELECT MUSIC</div><div class="songlist" id="songlist"></div><div class="panelhead">GAMEPLAY SETTINGS</div><div class="settings">
+<div class="setting">Scroll speed<select id="speed"><option value="1">Slow</option><option value="1.35" selected>Normal</option><option value="1.8">Fast</option><option value="2.3">Very fast</option></select></div>
+<div class="setting">Hit sounds<input id="hitsounds" type="checkbox" checked></div>
+<div class="setting">Key labels<input id="labels" type="checkbox" checked></div>
+<div class="setting">Key 1 <button class="keybtn" data-lane="0">D</button></div>
+<div class="setting">Key 2 <button class="keybtn" data-lane="1">F</button></div>
+<div class="setting">Key 3 <button class="keybtn" data-lane="2">J</button></div>
+<div class="setting">Key 4 <button class="keybtn" data-lane="3">K</button></div>
+</div></aside>
+<section class="center">
+<div class="trackhead"><div><strong id="trackname">Neon Circuit</strong><small id="artist">m.ochu original chart</small></div><div class="trackmeta"><span id="bpm">105 BPM</span><br><span id="diff">EASY · 1.5★</span></div></div>
+<div id="playfield"><div id="columns"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div></div><div id="judgeline"></div><div id="keycaps"><div class="keycap">D</div><div class="keycap">F</div><div class="keycap">J</div><div class="keycap">K</div></div><div id="judgeText"></div><div id="comboText"></div>
+<div id="overlay"><div class="modal"><h2>m<span style="color:var(--pink)">.</span>ochu</h2><p>Choose a chart and press play. Hit each note as it reaches the judgement line.</p><button class="primary" id="play">PLAY</button></div></div>
 </div>
-<label>Skin size <input id="skinSize" type="range" min="40" max="200" value="100" style="width:110px"></label>
-<label>Reset skin <button type="button" id="resetSkin" class="bind" style="width:auto;padding:5px 8px">RESET</button></label>
-<div class="side-title" style="margin-top:15px">MUSIC</div>
-<label>Audio file <input id="musicFile" type="file" accept="audio/*" style="width:145px"></label>
-<div id="musicName" style="font-size:10px;color:#888;margin:6px 0">No music loaded — add an MP3, OGG or WAV.</div>
-<label>Music volume <input id="musicVolume" type="range" min="0" max="100" value="70" style="width:110px"></label>
-<button type="button" id="musicTest" class="bind" style="width:auto;padding:5px 8px">TEST MUSIC</button>
-<div class="side-title" style="margin-top:13px">KEY BINDINGS</div>
-<div class="binds">
- <label>Lane 1 <button class="bind" data-lane="0" type="button">D</button></label>
- <label>Lane 2 <button class="bind" data-lane="1" type="button">F</button></label>
- <label>Lane 3 <button class="bind" data-lane="2" type="button">J</button></label>
- <label>Lane 4 <button class="bind" data-lane="3" type="button">K</button></label>
- <p id="bindStatus">Click a key, then press a new key.</p>
-</div>
-</div>
-</aside>
-<section class="stage">
-<div class="songbar"><strong id="songTitle">NEON CIRCUIT</strong><span id="songDiff">EASY · 1.5★</span></div>
-<div class="game" id="game">
-<div class="lanes"><div class="lane"></div><div class="lane"></div><div class="lane"></div><div class="lane"></div></div>
-<div id="judge"></div><div class="hitline"></div>
-<div class="keyrow"><div class="key">D</div><div class="key">F</div><div class="key">J</div><div class="key">K</div></div>
-<div class="overlay" id="overlay"><div class="box"><h2>m<span>.</span>ochu mania</h2><p id="intro">Choose a difficulty on the left, then hit the notes when they reach the pink line.<br><b>D · F · J · K</b></p><button id="start">PLAY</button></div></div>
-</div>
-<p class="hint">D&nbsp; F&nbsp; J&nbsp; K &nbsp;·&nbsp; ESC pause &nbsp;·&nbsp; 4K &nbsp;·&nbsp; HERGESTELLT VON CANXINC</p>
 </section>
-</div>
-</main>
-<div class="device-block"><div><h2>m<span style="color:#e85b91">.</span>ochu</h2><p>m.ochu is designed for PC and tablet only. Please open it on a wider screen. Keyboard input is required to play.</p><small style="display:block;margin-top:22px;color:#777;letter-spacing:1px">MADE BY CANXINC</small></div></div>
-<div class="boot" id="boot">
- <div class="boot-inner">
-  <div class="boot-logo">m<span>.</span>ochu</div>
-  <div class="boot-sub">MANIA CLIENT · BUILD 01<br><span style="letter-spacing:1px;color:#777">HERGESTELLT VON CANXINC</span></div>
-  <div class="boot-status" id="bootStatus">Initializing m.ochu...</div>
-  <div class="boot-line"><div class="boot-progress" id="bootProgress"></div></div>
-  <button id="bootButton" disabled>BOOTING...</button>
- </div>
-</div>
+<aside class="panel rightpanel"><div class="rightbox"><h3>PERFORMANCE</h3><div class="grade" id="grade">—</div><div class="gradecaption">CURRENT RANK</div><div class="judges"><div class="judgeRow"><span>Marvelous</span><b id="marv">0</b></div><div class="judgeRow"><span>Perfect</span><b id="perf">0</b></div><div class="judgeRow"><span>Great</span><b id="great">0</b></div><div class="judgeRow"><span>Good</span><b id="good">0</b></div><div class="judgeRow"><span>Miss</span><b id="miss">0</b></div></div><p class="hint">Use D F J K or your configured keys. Press ESC to pause. This is an original 4-key mania-style game; it does not use osu! assets.</p></div></aside>
+</main></div><div id="toast"></div>
 <script>
 (()=>{
-const levels=[
- {name:"Easy",stars:"1.5★",bpm:105,step:610,extra:0,burst:0,track:"Neon Circuit"},
- {name:"Normal",stars:"3★",bpm:145,step:410,extra:1,burst:0,track:"Glass Horizon"},
- {name:"Hard",stars:"5★",bpm:185,step:290,extra:2,burst:1,track:"Voltage Rush"},
- {name:"Insane",stars:"7★",bpm:220,step:205,extra:3,burst:2,track:"Fractured Signal"},
- {name:"Deadly",stars:"9.5★",bpm:260,step:145,extra:4,burst:3,track:"Hyperdrive"},
- {name:"Super Dead Extreme",stars:"12★",bpm:300,step:105,extra:5,burst:5,track:"CHAOS ENGINE"}
+const $=id=>document.getElementById(id);
+const charts=[
+{name:'Neon Circuit',bpm:105,diff:'EASY',stars:'1.5★',step:570,extra:0},
+{name:'Glass Horizon',bpm:145,diff:'NORMAL',stars:'3★',step:410,extra:1},
+{name:'Voltage Rush',bpm:185,diff:'HARD',stars:'5★',step:300,extra:2},
+{name:'Fractured Signal',bpm:220,diff:'INSANE',stars:'7★',step:215,extra:3},
+{name:'Hyperdrive',bpm:260,diff:'DEADLY',stars:'9.5★',step:155,extra:4},
+{name:'CHAOS ENGINE',bpm:300,diff:'SUPER DEAD EXTREME',stars:'12★',step:112,extra:5}
 ];
-const lanes=[...document.querySelectorAll('.lane')],keys=[...document.querySelectorAll('.key')],overlay=document.getElementById('overlay'),judge=document.getElementById('judge');
-const scoreEl=document.getElementById('score'),comboEl=document.getElementById('combo'),accEl=document.getElementById('acc');
-let selected=0,chart=[],notes=[],spawn=0,running=false,raf=0,startTime=0,score=0,combo=0,total=0,points=0;
-let scrollMultiplier=1;
-let bindings=['d','f','j','k'],waitingLane=null;
-const keyMap={},hitY=()=>document.getElementById('game').clientHeight-85;
-function refreshBindings(){for(const k in keyMap)delete keyMap[k];bindings.forEach((k,i)=>keyMap[k]=i);document.querySelectorAll('.bind').forEach((b,i)=>b.textContent=bindings[i].toUpperCase());keys.forEach((el,i)=>el.textContent=bindings[i].toUpperCase());}
-document.querySelectorAll('.bind').forEach(b=>b.addEventListener('click',()=>{waitingLane=Number(b.dataset.lane);document.querySelectorAll('.bind').forEach(x=>x.classList.remove('waiting'));b.classList.add('waiting');document.getElementById('bindStatus').textContent='Press a key for Lane '+(waitingLane+1)+'...';}));
-function buildChart(l){
- chart=[];let seed=17+l*91;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const step=levels[l].step;let t=1000,lastLane=1;
- while(t<42000){
-   let lane=Math.floor(rand()*4);if(lane===lastLane&&rand()<.65)lane=(lane+1+Math.floor(rand()*3))%4;
-   chart.push({t,lane});lastLane=lane;
-   if(l>=1&&rand()<l*.105)chart.push({t:t+step*.48,lane:(lane+1+Math.floor(rand()*3))%4});
-   if(l>=2&&rand()<l*.07)chart.push({t:t+step*.24,lane:(lane+2)%4});
-   if(l>=3&&rand()<.28)chart.push({t:t+step*.72,lane:(lane+1)%4});
-   if(l>=4&&rand()<.24)chart.push({t:t+step*.35,lane:(lane+3)%4});
-   if(l===5&&rand()<.28){chart.push({t:t+step*.18,lane:(lane+1)%4},{t:t+step*.36,lane:(lane+3)%4});}
-   t+=step;
- }
- chart.sort((a,b)=>a.t-b.t);
-}
-function renderLevels(){
- const holder=document.getElementById('levels');holder.innerHTML='';
- levels.forEach((l,i)=>{const b=document.createElement('button');b.className='level'+(i===selected?' active':'');b.innerHTML=`<span class="rank">${l.stars}</span><strong>${l.name}</strong><small>${l.bpm} BPM · 4K</small>`;b.onclick=()=>select(i);holder.appendChild(b);});
-}
-function select(i){if(running)return;selected=i;const l=levels[i];document.getElementById('songTitle').textContent=l.track.toUpperCase();document.getElementById('songDiff').textContent=l.name.toUpperCase()+' · '+l.stars;document.getElementById('trackName').textContent=l.track;document.getElementById('trackInfo').textContent='Original chart · '+l.bpm+' BPM · 4K';document.getElementById('intro').innerHTML='Difficulty: <b>'+l.name+'</b><br>'+l.bpm+' BPM · '+l.stars+'<br><br>Hit notes on the pink line.<br><b>D · F · J · K</b>';renderLevels();}
-function reset(){notes.forEach(n=>n.el.remove());notes=[];buildChart(selected);spawn=0;score=combo=total=points=0;update();startTime=performance.now();}
-function update(){scoreEl.textContent=String(score).padStart(7,'0');comboEl.textContent=combo;accEl.textContent=(total?points/total/3:100).toFixed(2)+'%';}
-function flash(s){judge.textContent=s;clearTimeout(flash.timer);flash.timer=setTimeout(()=>judge.textContent='',240);}
-function makeNote(item){const el=document.createElement('div');el.className='note';lanes[item.lane].appendChild(el);notes.push({lane:item.lane,el,target:item.t,y:-20});}
-function frame(now){if(!running)return;const elapsed=now-startTime;while(spawn<chart.length&&chart[spawn].t<=elapsed+1450)makeNote(chart[spawn++]);const speed=(.34+selected*.025)*scrollMultiplier;
- for(let i=notes.length-1;i>=0;i--){const n=notes[i];n.y=hitY()-(n.target-elapsed)*speed;n.el.style.transform=`translateY(${n.y}px)`;if(n.y>hitY()+30){n.el.remove();notes.splice(i,1);total++;combo=0;update();flash('MISS');}}
- if(elapsed>43500){finish();return;}raf=requestAnimationFrame(frame);}
-function hit(lane){if(!running)return;const elapsed=performance.now()-startTime;let best=null,delta=1e9;for(const n of notes){if(n.lane!==lane)continue;const d=Math.abs(n.target-elapsed);if(d<delta){delta=d;best=n;}}
- if(best&&delta<160){best.el.remove();notes.splice(notes.indexOf(best),1);total++;let v,label;if(delta<38){v=300;label='PERFECT';}else if(delta<82){v=200;label='GREAT';}else{v=100;label='GOOD';}points+=v;score+=v+combo*3;combo++;update();flash(label);playHitSound();}else{combo=0;update();flash('');}}
-function begin(){reset();running=true;overlay.classList.add('hidden');raf=requestAnimationFrame(frame);}
-function finish(){running=false;cancelAnimationFrame(raf);overlay.classList.remove('hidden');overlay.querySelector('h2').textContent='SONG CLEAR';document.getElementById('intro').innerHTML='Score: <b>'+score+'</b><br>Combo: <b>'+combo+'</b><br>Accuracy: <b>'+accEl.textContent+'</b>';document.getElementById('start').textContent='PLAY AGAIN';}
-document.getElementById('start').onclick=begin;
-function playHitSound(){if(!document.getElementById('hitSounds').checked)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!window._mAudio)window._mAudio=new C();const c=window._mAudio,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=720;g.gain.setValueAtTime(.035,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.055);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.06);}catch(e){}}
-document.getElementById('scrollSpeed').onchange=e=>scrollMultiplier=Number(e.target.value);
-document.getElementById('showKeys').onchange=e=>document.querySelector('.keyrow').style.display=e.target.checked?'grid':'none';
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();
-if(waitingLane!==null){if(k==='escape'){waitingLane=null;document.getElementById('bindStatus').textContent='Key change cancelled.';document.querySelectorAll('.bind').forEach(x=>x.classList.remove('waiting'));return;}if(k.length===1&&!bindings.some((v,i)=>v===k&&i!==waitingLane)){bindings[waitingLane]=k;waitingLane=null;refreshBindings();document.querySelectorAll('.bind').forEach(x=>x.classList.remove('waiting'));document.getElementById('bindStatus').textContent='Key bindings updated.';}else{document.getElementById('bindStatus').textContent='That key is already used or not supported.';}return;}
-if(keyMap[k]!==undefined){e.preventDefault();keys[keyMap[k]].classList.add('down');if(!e.repeat)hit(keyMap[k]);}if(e.key==='Escape'&&running){running=false;cancelAnimationFrame(raf);overlay.classList.remove('hidden');overlay.querySelector('h2').textContent='PAUSED';document.getElementById('intro').textContent='Press play to restart this chart.';document.getElementById('start').textContent='RESTART';}});
-window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(keyMap[k]!==undefined)keys[keyMap[k]].classList.remove('down');});
-refreshBindings();renderLevels();select(0);
-const boot=document.getElementById('boot'),bootStatus=document.getElementById('bootStatus'),bootProgress=document.getElementById('bootProgress'),bootButton=document.getElementById('bootButton');
-const bootSteps=['Loading interface...','Preparing 4K mode...','Loading difficulty list...','Checking input bindings...','m.ochu is ready.'];
-let step=0;const bootTimer=setInterval(()=>{step++;bootStatus.textContent=bootSteps[Math.min(step,bootSteps.length-1)];bootProgress.style.width=(step/4*100)+'%';if(step>=4){clearInterval(bootTimer);bootButton.disabled=false;bootButton.textContent='START m.ochu';}},360);
-bootButton.onclick=()=>{boot.classList.add('off');};
+let chosen=0,keys=['d','f','j','k'],waiting=-1,active=false,paused=false,raf=0,last=0,elapsed=0,notes=[],score=0,combo=0,maxCombo=0,counts={Marvelous:0,Perfect:0,Great:0,Good:0,Miss:0},weighted=0,total=0;
+const lanes=[...document.querySelectorAll('.lane')],caps=[...document.querySelectorAll('.keycap')];
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1700)}
+function renderSongs(){ $('songlist').innerHTML='';charts.forEach((c,i)=>{let b=document.createElement('button');b.className='song'+(i===chosen?' active':'');b.innerHTML='<span class="stars">'+c.stars+'</span><strong>'+c.name+'</strong><small>'+c.diff+' · '+c.bpm+' BPM</small>';b.onclick=()=>{if(active)return;chosen=i;renderSongs();syncTrack()};$('songlist').appendChild(b)})}
+function syncTrack(){let c=charts[chosen];$('trackname').textContent=c.name;$('bpm').textContent=c.bpm+' BPM';$('diff').textContent=c.diff+' · '+c.stars}
+function chartBuild(){let c=charts[chosen],arr=[],t=1600,idx=0;let duration=57000;while(t<duration){let lane=(idx*7+Math.floor(idx/3)*chosen+Math.floor(Math.sin(idx*2.13)*2+2))%4;arr.push({t,lane,hit:false,el:null});if(chosen>1&&idx%5===2)arr.push({t:t+Math.floor(c.step*.42),lane:(lane+1+(idx%2))%4,hit:false,el:null});if(chosen>3&&idx%7===4)arr.push({t:t+90,lane:(lane+2)%4,hit:false,el:null});t+=c.step;idx++}return arr}
+function reset(){score=0;combo=0;maxCombo=0;weighted=0;total=0;counts={Marvelous:0,Perfect:0,Great:0,Good:0,Miss:0};updateHud();$('grade').textContent='—'}
+function updateHud(){ $('score').textContent=String(score).padStart(7,'0');$('combo').textContent=combo+'x';$('accuracy').textContent=(total?weighted/total*100:100).toFixed(2)+'%';Object.keys(counts).forEach(k=>$(k==='Marvelous'?'marv':k.toLowerCase()).textContent=counts[k]);let a=total?weighted/total:1;$('grade').textContent=a>=.99?'SS':a>=.95?'S':a>=.9?'A':a>=.8?'B':a>=.7?'C':'D'}
+function judge(name,points){counts[name]++;total++;weighted+=points;score+=Math.round(points*1000);if(name==='Miss'||name==='Good')combo=0;else{combo++;maxCombo=Math.max(combo,maxCombo)}updateHud();$('judgeText').textContent=name.toUpperCase();$('judgeText').style.color=name==='Miss'?'#ff536b':name==='Marvelous'?'#72e9f4':'#fff';$('judgeText').style.opacity=1;clearTimeout(judge.timer);judge.timer=setTimeout(()=>$('judgeText').style.opacity=0,160)}
+function makeNote(n){let el=document.createElement('div');el.className='note';lanes[n.lane].appendChild(el);n.el=el}
+function start(){if(active)return;reset();notes=chartBuild();lanes.forEach(l=>l.innerHTML='');notes.forEach(makeNote);elapsed=0;last=performance.now();active=true;paused=false;$('overlay').classList.add('hidden');$('play').textContent='RESTART';raf=requestAnimationFrame(frame)}
+function finish(){active=false;cancelAnimationFrame(raf);$('overlay').classList.remove('hidden');$('overlay').innerHTML='<div class="modal"><h2>RESULT</h2><div style="font-size:48px;font-weight:900;color:var(--cyan)">'+$('grade').textContent+'</div><p>Score '+$('score').textContent+'<br>Accuracy '+$('accuracy').textContent+'<br>Max combo '+maxCombo+'x</p><button class="primary" id="again">PLAY AGAIN</button> <button class="secondary" id="back">BACK</button></div>';$('again').onclick=start;$('back').onclick=()=>{$('overlay').innerHTML='<div class="modal"><h2>m<span style="color:var(--pink)">.</span>ochu</h2><p>Choose a chart and press play. Hit each note as it reaches the judgement line.</p><button class="primary" id="play">PLAY</button></div>';$('play').onclick=start}}
+function frame(now){if(!active)return;let dt=Math.min(50,now-last);last=now;elapsed+=dt;let speed=Number($('speed').value)||1,field=$('playfield'),line=field.clientHeight-90,travel=field.clientHeight+30,spawnLead=travel/(.34*speed);for(let n of notes){if(n.hit)continue;let y=line-(n.t-elapsed)*(.34*speed);if(y>line+25){n.hit=true;n.el.remove();judge('Miss',0);continue}if(y>-20&&y<field.clientHeight+10){n.el.style.top=y+'px'}}if(elapsed>59000){finish();return}raf=requestAnimationFrame(frame)}
+function hit(lane){if(!active||paused)return;let target=notes.filter(n=>!n.hit&&n.lane===lane).sort((a,b)=>Math.abs(a.t-elapsed)-Math.abs(b.t-elapsed))[0];if(!target)return;let d=Math.abs(target.t-elapsed),name,pts;if(d<=28){name='Marvelous';pts=1}else if(d<=55){name='Perfect';pts=.98}else if(d<=90){name='Great';pts=.8}else if(d<=130){name='Good';pts=.5}else return;target.hit=true;target.el.remove();judge(name,pts);if($('hitsounds').checked){try{let ctx=hit.ctx||(hit.ctx=new AudioContext()),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=lane%2?740:880;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.045);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.05)}catch(e){}}}
+function press(k,down){let i=keys.indexOf(k);if(i<0)return;if(down){caps[i].classList.add('pressed');hit(i)}else caps[i].classList.remove('pressed')}
+document.addEventListener('keydown',e=>{if(waiting>=0){e.preventDefault();let k=e.key.toLowerCase();if(k.length===1&&!keys.includes(k)){keys[waiting]=k;document.querySelectorAll('.keybtn')[waiting].textContent=k.toUpperCase();caps[waiting].textContent=k.toUpperCase();waiting=-1;document.querySelectorAll('.keybtn').forEach(b=>b.classList.remove('wait'))}else toast('Key already used or invalid');return}if(e.repeat)return;if(e.key==='Escape'&&active){active=false;cancelAnimationFrame(raf);$('overlay').classList.remove('hidden');$('overlay').innerHTML='<div class="modal"><h2>PAUSED</h2><p>Press resume to continue.</p><button class="primary" id="resume">RESUME</button> <button class="secondary" id="quit">QUIT</button></div>';$('resume').onclick=()=>{active=true;last=performance.now();$('overlay').classList.add('hidden');raf=requestAnimationFrame(frame)};$('quit').onclick=()=>{active=false;notes.forEach(n=>n.el?.remove());$('overlay').innerHTML='<div class="modal"><h2>m<span style="color:var(--pink)">.</span>ochu</h2><p>Choose a chart and press play.</p><button class="primary" id="play">PLAY</button></div>';$('play').onclick=start};return}press(e.key.toLowerCase(),true)});
+document.addEventListener('keyup',e=>press(e.key.toLowerCase(),false));
+document.querySelectorAll('.keybtn').forEach(b=>b.onclick=()=>{waiting=Number(b.dataset.lane);b.classList.add('wait');b.textContent='...'});
+$('play').onclick=start;$('labels').onchange=e=>{caps.forEach((c,i)=>c.style.color=e.target.checked?'':'transparent')};
+renderSongs();syncTrack();$('bootstart').onclick=()=>{$('boot').classList.add('hidden')};
+let boot=0;let timer=setInterval(()=>{boot++;$('bootbar').style.width=(boot*25)+'%';if(boot===4){clearInterval(timer);$('bootstart').disabled=false;$('bootstart').textContent='ENTER m.ochu'}},320);
 })();
-
-// PNG note skin, live preview, adjustable size and user-selected music.
-let skinObjectUrl=null, musicObjectUrl=null;
-const skinFile=document.getElementById('skinFile');
-const skinPreview=document.getElementById('skinPreview');
-const skinName=document.getElementById('skinName');
-const skinSize=document.getElementById('skinSize');
-const musicFile=document.getElementById('musicFile');
-const musicName=document.getElementById('musicName');
-const musicAudio=new Audio();
-musicAudio.preload='auto';
-musicAudio.volume=.7;
-
-function applySkinSize(){
- const size=Number(skinSize.value);
- document.documentElement.style.setProperty('--skin-size',size+'%');
- skinPreview.style.backgroundSize=size+'% 100%';
-}
-skinSize.addEventListener('input',applySkinSize);
-skinFile.addEventListener('change',e=>{
- const file=e.target.files&&e.target.files[0];
- if(!file)return;
- if(file.type!=='image/png'){skinName.textContent='Please select a PNG image.';skinFile.value='';return;}
- if(skinObjectUrl)URL.revokeObjectURL(skinObjectUrl);
- skinObjectUrl=URL.createObjectURL(file);
- document.documentElement.style.setProperty('--skin-image','url("'+skinObjectUrl+'")');
- skinPreview.style.backgroundImage='url("'+skinObjectUrl+'")';
- skinPreview.textContent='';
- skinName.textContent=file.name;
- applySkinSize();
-});
-document.getElementById('resetSkin').addEventListener('click',()=>{
- document.documentElement.style.setProperty('--skin-image','none');
- skinPreview.style.backgroundImage='none';
- skinPreview.textContent='PREVIEW';
- skinName.textContent='No skin loaded';
- skinFile.value='';
- if(skinObjectUrl){URL.revokeObjectURL(skinObjectUrl);skinObjectUrl=null;}
-});
-musicFile.addEventListener('change',e=>{
- const file=e.target.files&&e.target.files[0];
- if(!file)return;
- if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
- musicObjectUrl=URL.createObjectURL(file);
- musicAudio.src=musicObjectUrl;
- musicName.textContent=file.name;
- musicAudio.load();
- document.getElementById('musicTest').textContent='TEST MUSIC';
-});
-const musicVolume=document.getElementById('musicVolume');
-musicVolume.addEventListener('input',()=>musicAudio.volume=Number(musicVolume.value)/100);
-document.getElementById('musicTest').addEventListener('click',async()=>{
- if(!musicAudio.src){musicName.textContent='Choose an audio file first.';return;}
- try{
-  if(musicAudio.paused){
-   musicAudio.currentTime=0;
-   await musicAudio.play();
-   document.getElementById('musicTest').textContent='STOP MUSIC';
-  }else{
-   musicAudio.pause();musicAudio.currentTime=0;
-   document.getElementById('musicTest').textContent='TEST MUSIC';
-  }
- }catch(err){musicName.textContent='Could not play this file. Try MP3, OGG or WAV.';}
-});
-const originalBegin=begin;
-begin=function(){
- if(musicAudio.src){
-  musicAudio.currentTime=0;
-  musicAudio.volume=Number(musicVolume.value)/100;
-  musicAudio.play().then(()=>{document.getElementById('musicTest').textContent='STOP MUSIC';})
-   .catch(()=>{musicName.textContent='Tap PLAY to start the music.';});
- }
- originalBegin();
-};
-const originalFinish=finish;
-finish=function(){
- musicAudio.pause();
- document.getElementById('musicTest').textContent='TEST MUSIC';
- originalFinish();
-};
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!musicAudio.paused){
-  musicAudio.pause();
-  document.getElementById('musicTest').textContent='TEST MUSIC';
- }
-});
-
-// Fullscreen play toggle; the score/combo/accuracy HUD stays in the header.
-const fullscreenToggle=document.getElementById('fullscreenToggle');
-async function toggleGameFullscreen(){
- try{
-  if(!document.fullscreenElement){
-   if(!document.documentElement.requestFullscreen) throw new Error('Fullscreen API unavailable');
-   await document.documentElement.requestFullscreen();
-  }else{
-   if(!document.exitFullscreen) throw new Error('Fullscreen API unavailable');
-   await document.exitFullscreen();
-  }
- }catch(err){
-  fullscreenToggle.textContent='USE BROWSER FULLSCREEN';
- }
-}
-if(fullscreenToggle) fullscreenToggle.addEventListener('click',toggleGameFullscreen);
-document.addEventListener('fullscreenchange',()=>{
- const active=!!document.fullscreenElement;
- document.body.classList.toggle('fullscreen-mode',active);
- if(fullscreenToggle) fullscreenToggle.textContent=active?'EXIT FULLSCREEN':'FULLSCREEN';
-});
-</script>
-
-<script>
-(function(){
- const boot=document.getElementById('boot');
- const status=document.getElementById('bootStatus');
- const progress=document.getElementById('bootProgress');
- const button=document.getElementById('bootButton');
- if(!boot||!button) return;
- const messages=['Loading interface...','Preparing 4K mode...','Loading difficulty list...','Checking input bindings...','m.ochu is ready.'];
- let n=0;
- button.disabled=true;
- button.textContent='BOOTING...';
- const timer=setInterval(function(){
-   n++;
-   if(status) status.textContent=messages[Math.min(n,messages.length-1)];
-   if(progress) progress.style.width=Math.min(100,n*25)+'%';
-   if(n>=4){
-     clearInterval(timer);
-     button.disabled=false;
-     button.textContent='START m.ochu';
-   }
- },360);
- button.addEventListener('click',function(){
-   boot.classList.add('off');
- });
-})();
-</script>
-</body>
-</html>
+</script></body></html>
