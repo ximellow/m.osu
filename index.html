@@ -40,6 +40,30 @@ button{border:1px solid #e85b91;background:#e85b91;color:#171717;font-weight:bol
 }
 .device-block{display:none;position:fixed;inset:0;z-index:50;background:#171717;color:#eee;align-items:center;justify-content:center;text-align:center;padding:30px}
 .device-block div{max-width:330px}.device-block h2{font-size:22px;font-weight:500}.device-block p{color:#999;line-height:1.6;font-size:13px}
+
+
+/* Fullscreen play view: keep the live accuracy HUD visible like a rhythm-game overlay. */
+:fullscreen{background:#101010}
+body.fullscreen-mode{overflow:hidden;background:#101010}
+body.fullscreen-mode .wrap{width:100%;height:100vh;margin:0;padding:0 12px;display:flex;flex-direction:column}
+body.fullscreen-mode .top{flex:0 0 auto;margin:0;padding:9px 5px;border-bottom:1px solid #333;position:relative;z-index:8}
+body.fullscreen-mode .layout{display:block;flex:1;min-height:0}
+body.fullscreen-mode .sidebar{display:none}
+body.fullscreen-mode .stage{height:100%;display:flex;flex-direction:column}
+body.fullscreen-mode .songbar{flex:0 0 38px}
+body.fullscreen-mode .game{height:auto;min-height:0;flex:1;border-top:0}
+body.fullscreen-mode .hint{display:none}
+body.fullscreen-mode .stats{gap:18px}
+body.fullscreen-mode .stats>div{font-size:10px}
+body.fullscreen-mode .stats b{font-size:17px}
+@media(max-width:700px){
+ body.fullscreen-mode .top{gap:8px;flex-wrap:wrap}
+ body.fullscreen-mode h1{font-size:18px}
+ body.fullscreen-mode .stats{gap:10px}
+ body.fullscreen-mode .stats b{font-size:14px}
+ #fullscreenToggle{font-size:10px;padding:5px 7px!important}
+}
+
 </style>
 </head>
 <body>
@@ -47,6 +71,7 @@ button{border:1px solid #e85b91;background:#e85b91;color:#171717;font-weight:bol
 <header class="top">
 <h1>m<span>.</span>ochu <small style="font-size:11px;color:#888;font-weight:400">mania</small></h1>
 <div class="stats"><div>SCORE<b id="score">0000000</b></div><div>COMBO<b id="combo">0</b></div><div>ACCURACY<b id="acc">100.00%</b></div></div>
+<button type="button" id="fullscreenToggle" style="background:#292929;color:#eee;border:1px solid #555;padding:7px 10px;cursor:pointer">FULLSCREEN</button>
 </header>
 <div class="layout">
 <aside class="sidebar">
@@ -251,6 +276,28 @@ document.addEventListener('keydown',e=>{
   musicAudio.pause();
   document.getElementById('musicTest').textContent='TEST MUSIC';
  }
+});
+
+// Fullscreen play toggle; the score/combo/accuracy HUD stays in the header.
+const fullscreenToggle=document.getElementById('fullscreenToggle');
+async function toggleGameFullscreen(){
+ try{
+  if(!document.fullscreenElement){
+   if(!document.documentElement.requestFullscreen) throw new Error('Fullscreen API unavailable');
+   await document.documentElement.requestFullscreen();
+  }else{
+   if(!document.exitFullscreen) throw new Error('Fullscreen API unavailable');
+   await document.exitFullscreen();
+  }
+ }catch(err){
+  fullscreenToggle.textContent='USE BROWSER FULLSCREEN';
+ }
+}
+if(fullscreenToggle) fullscreenToggle.addEventListener('click',toggleGameFullscreen);
+document.addEventListener('fullscreenchange',()=>{
+ const active=!!document.fullscreenElement;
+ document.body.classList.toggle('fullscreen-mode',active);
+ if(fullscreenToggle) fullscreenToggle.textContent=active?'EXIT FULLSCREEN':'FULLSCREEN';
 });
 </script>
 </body>
