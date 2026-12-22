@@ -300,5 +300,32 @@ document.addEventListener('fullscreenchange',()=>{
  if(fullscreenToggle) fullscreenToggle.textContent=active?'EXIT FULLSCREEN':'FULLSCREEN';
 });
 </script>
+
+<script>
+(function(){
+ const boot=document.getElementById('boot');
+ const status=document.getElementById('bootStatus');
+ const progress=document.getElementById('bootProgress');
+ const button=document.getElementById('bootButton');
+ if(!boot||!button) return;
+ const messages=['Loading interface...','Preparing 4K mode...','Loading difficulty list...','Checking input bindings...','m.ochu is ready.'];
+ let n=0;
+ button.disabled=true;
+ button.textContent='BOOTING...';
+ const timer=setInterval(function(){
+   n++;
+   if(status) status.textContent=messages[Math.min(n,messages.length-1)];
+   if(progress) progress.style.width=Math.min(100,n*25)+'%';
+   if(n>=4){
+     clearInterval(timer);
+     button.disabled=false;
+     button.textContent='START m.ochu';
+   }
+ },360);
+ button.addEventListener('click',function(){
+   boot.classList.add('off');
+ });
+})();
+</script>
 </body>
 </html>
