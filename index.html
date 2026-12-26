@@ -19,15 +19,15 @@ h1{font-size:clamp(28px,5vw,46px);margin:0 0 8px;letter-spacing:-.05em}h2{font-s
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.spacer{flex:1}
 input,select{color:white;background:#171525;border:1px solid #ffffff30;border-radius:9px;padding:10px;max-width:100%}input[type=file]{font-size:12px;width:100%}input[type=range]{padding:0}
 #songlist{display:grid;gap:8px;margin-top:14px}.song{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff08;cursor:pointer}.song.selected{border-color:var(--accent);background:#ff66ad18}.cover{width:48px;height:48px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#ff66ad,#806cff);font-size:21px;font-weight:1000;flex:none}.song small{display:block;color:var(--muted);margin-top:4px}.song .spacer{min-width:5px}
-#gameview{padding:0;max-width:none;overflow:hidden;background:#0d0c15;min-height:100%;height:100%;height:100dvh;overscroll-behavior:none}#playcanvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none; -webkit-touch-callout:none}
+#gameview{padding:0;max-width:none;overflow:hidden;background:#0d0c15;min-height:100%;height:calc(100dvh - 62px);overscroll-behavior:none;position:relative}#playcanvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none; -webkit-touch-callout:none}
 #gamehud{position:absolute;top:10px;left:14px;right:14px;display:flex;align-items:center;gap:15px;pointer-events:none;text-shadow:0 2px 6px #000;font-weight:900}#gamehud span b{color:var(--accent2)}#progress{height:6px;flex:1;background:#ffffff25;border-radius:9px;overflow:hidden}#progress i{display:block;height:100%;background:var(--accent);width:0}
 #gamecontrols{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:center;gap:8px;pointer-events:none}#gamecontrols>*{pointer-events:auto}#gamehud{top:max(10px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right))}
-#resultbox{position:absolute;inset:0;display:none;place-items:center;background:#090812d9;padding:15px}#resultinner{width:min(440px,95vw);background:#211c31;border:1px solid #ffffff28;border-radius:18px;padding:25px;text-align:center}
+#touchkeys{position:absolute;left:0;right:0;bottom:max(54px,calc(env(safe-area-inset-bottom) + 48px));height:76px;display:none;gap:5px;padding:0 8px;z-index:4;pointer-events:none}#touchkeys button{flex:1;min-width:0;padding:0;border-radius:12px;background:#ffffff20;border:2px solid #ffffff55;color:#fff;font-size:clamp(15px,3vw,24px);font-weight:1000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:auto;box-shadow:0 4px 18px #0006}#touchkeys button:active,#touchkeys button.down{background:var(--accent);border-color:#fff;transform:translateY(2px)}@media(pointer:fine){#touchkeys{opacity:.62}}\n#resultbox{position:absolute;inset:0;display:none;place-items:center;background:#090812d9;padding:15px}#resultinner{width:min(440px,95vw);background:#211c31;border:1px solid #ffffff28;border-radius:18px;padding:25px;text-align:center}
 label{font-size:13px;color:var(--muted);display:grid;gap:6px} .settinggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#252036;border:1px solid #ffffff35;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 @media (pointer:coarse){button{min-height:44px;padding:11px 16px}input,select{min-height:44px}#gamehud{gap:7px;font-size:11px}#gamecontrols button{min-height:48px;min-width:64px}}
 @media (orientation:portrait) and (max-width:900px){#gameview:after{content:"Für das beste Spielerlebnis iPad bitte quer halten ↻";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 14px;border-radius:12px;background:#171525dd;border:1px solid #ffffff35;color:#fff;font-weight:800;text-align:center;max-width:85%;pointer-events:none;z-index:3}}
-@media(max-width:650px){header{height:auto;min-height:58px;padding:8px 10px;gap:8px;flex-wrap:wrap}.logo{font-size:18px}.nav{order:2;width:100%;overflow:auto}.nav button{padding:7px 9px;font-size:12px}.view{padding:13px}.hero{padding:22px}.stat-hide{display:none}}
+@media(max-width:650px){#gameview{height:calc(100dvh - 104px)}header{height:auto;min-height:58px;padding:8px 10px;gap:8px;flex-wrap:wrap}.logo{font-size:18px}.nav{order:2;width:100%;overflow:auto}.nav button{padding:7px 9px;font-size:12px}.view{padding:13px}.hero{padding:22px}.stat-hide{display:none}}
 </style></head>
 <body><div id="app">
 <header><div class="logo">M<span>.</span>OCHU</div><div class="nav">
@@ -35,11 +35,11 @@ label{font-size:13px;color:var(--muted);display:grid;gap:6px} .settinggrid{displ
 </div><div class="muted stat-hide">MANIA RHYTHM SYSTEM</div></header>
 <main>
 <section class="view active" id="home">
-<div class="hero"><div class="muted" style="letter-spacing:.25em;font-weight:900">BROWSER RHYTHM EXPERIENCE</div><h1>HIT THE<br><b>BEAT.</b></h1><p>Ein Mania-inspiriertes Key-Rhythm-Game. Importiere deine eigenen Beatmaps, spiele mit mehreren Key-Modi und speichere deine Bestleistungen lokal.</p><div class="row"><button class="primary" id="goSongs">SONGS AUSWÄHLEN ▶</button><button id="quickPlay">QUICK PLAY</button><button id="importHome">.OSU IMPORTIEREN</button></div></div>
-<div class="grid"><div class="tile"><strong>4K–8K</strong><span class="muted">Verschiedene Key-Modi</span></div><div class="tile"><strong>.OSU</strong><span class="muted">Mania-Beatmap-Import</span></div><div class="tile"><strong>LOCAL</strong><span class="muted">Scores und Einstellungen</span></div><div class="tile"><strong>TOUCH</strong><span class="muted">Tablet und PC-Steuerung</span></div></div>
+<div class="hero"><div class="muted" style="letter-spacing:.25em;font-weight:900">BROWSER RHYTHM EXPERIENCE</div><h1>HIT THE<br><b>BEAT.</b></h1><p>Ein eigenständiges Mania-inspiriertes Rhythm-Game mit fünf eigens generierten High-Difficulty-Charts, mehreren Key-Modi und lokalen Bestleistungen.</p><div class="row"><button class="primary" id="goSongs">SONGS AUSWÄHLEN ▶</button><button id="quickPlay">QUICK PLAY</button><button id="importHome">.OSU IMPORTIEREN</button></div></div>
+<div class="grid"><div class="tile"><strong>4K–8K</strong><span class="muted">Bossmaps mit hoher Dichte</span></div><div class="tile"><strong>.OSU</strong><span class="muted">Mania-Beatmap-Import</span></div><div class="tile"><strong>LOCAL</strong><span class="muted">Scores und Einstellungen</span></div><div class="tile"><strong>TOUCH</strong><span class="muted">Tablet und PC-Steuerung</span></div></div>
 <p class="muted">Hinweis: M.OCHU ist ein eigenständiges Fanprojekt-Konzept. Es enthält keine originalen osu!-Grafiken, Songs oder geschützten Spiel-Assets.</p>
 </section>
-<section class="view" id="songs"><div class="row between"><div><h1>SONG SELECT</h1><p>Wähle eine Demo oder importiere deine eigenen Dateien.</p></div><button class="primary" id="importSong">+ IMPORT .OSU</button></div>
+<section class="view" id="songs"><div class="row between"><div><h1>SONG SELECT</h1><p>Wähle eine M.OCHU-Original-Bossmap oder importiere deine eigenen Dateien.</p></div><button class="primary" id="importSong">+ IMPORT .OSU</button></div>
 <div class="row"><input id="search" placeholder="Beatmap suchen…" style="flex:1;min-width:150px"><select id="keyfilter"><option value="all">Alle Keys</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><select id="sort"><option value="title">Name</option><option value="difficulty">Schwierigkeit</option></select></div>
 <div id="songlist"></div><div class="card" style="margin-top:15px"><b>Eigene Beatmap hinzufügen</b><p class="muted">Wähle eine .osu-Datei. Wenn die Beatmap eine Audiodatei referenziert, kannst du diese zusätzlich laden.</p><div class="row"><input type="file" id="osuFile" accept=".osu,text/plain"><input type="file" id="audioFile" accept="audio/*"></div></div>
 <div class="row" style="margin-top:15px"><label>KEY MODE <select id="keymode"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><button class="primary" id="playSelected">PLAY ▶</button></div>
@@ -57,18 +57,55 @@ label{font-size:13px;color:var(--muted);display:grid;gap:6px} .settinggrid{displ
 <label><span>Fullscreen</span><button id="fullscreen">FULLSCREEN TOGGLE</button></label>
 <label><span>Importierte Beatmaps</span><button id="clearMaps">IMPORTS LÖSCHEN</button></label>
 </div></section>
-<section class="view" id="gameview"><canvas id="playcanvas"></canvas><div id="gamehud"><span id="gTitle">M.OCHU</span><span>SCORE <b id="gScore">0</b></span><span>COMBO <b id="gCombo">0x</b></span><span>ACC <b id="gAcc">100.00%</b></span><span id="gJudge" style="min-width:76px;text-align:center;color:#fff">READY</span><div id="progress"><i id="progressFill"></i></div><button class="small" id="pauseGame">Ⅱ</button></div><div id="gamecontrols"><button class="small" id="gameBack">EXIT</button><span class="muted" id="keyHint">D F J K</span></div><div id="resultbox"><div id="resultinner"><h1 id="resultTitle">RESULT</h1><p id="resultText"></p><div class="row" style="justify-content:center"><button class="primary" id="retry">RETRY</button><button id="resultMenu">SONG SELECT</button></div></div></div></section>
+<section class="view" id="gameview"><canvas id="playcanvas"></canvas><div id="gamehud"><span id="gTitle">M.OCHU</span><span>SCORE <b id="gScore">0</b></span><span>COMBO <b id="gCombo">0x</b></span><span>ACC <b id="gAcc">100.00%</b></span><span id="gJudge" style="min-width:76px;text-align:center;color:#fff">READY</span><div id="progress"><i id="progressFill"></i></div><button class="small" id="pauseGame">Ⅱ</button></div><div id="touchkeys" aria-label="Spiel-Tasten"></div><div id="gamecontrols"><button class="small" id="gameBack">EXIT</button><span class="muted" id="keyHint">D F J K</span></div><div id="resultbox"><div id="resultinner"><h1 id="resultTitle">RESULT</h1><p id="resultText"></p><div class="row" style="justify-content:center"><button class="primary" id="retry">RETRY</button><button id="resultMenu">SONG SELECT</button></div></div></div></section>
 </main></div><div id="toast"></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),views=[...document.querySelectorAll('.view')];let maps=[],selected=0,audioURL=null,audioEl=null,customAudio=null,game=null,raf=0,keys=['KeyD','KeyF','KeyJ','KeyK'],rebindMode=false,editorNotes=[],editorRunning=false;
+function bossMap(name,artist,version,k,bpm,diff,seconds,seed,style){
+  let notes=[],step=60000/bpm/4,total=Math.floor(seconds*1000/step),lastLane=-1,phase=0;
+  let rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let i=0;i<total;i++){
+    let t=2200+i*step,beat=i%4,bar=Math.floor(i/16),r=rng(),lane;
+    // A rotating set of technical patterns: streams, stairs, jacks and chord bursts.
+    if(style==='stair'){
+      lane=(Math.floor(i/2)+(Math.floor(i/16)%2?Math.floor(k/2):0))%k;
+    }else if(style==='jack'&&i%13<4){
+      lane=(Math.floor(i/13)*3+Math.floor(i/13)%k)%k;
+    }else if(style==='tech'){
+      lane=(i*3+Math.floor(i/8)*2+Math.floor(i/32))%k;
+    }else{
+      lane=(Math.floor(i/2)+Math.floor(i/16)*3+(i%7===0?2:0))%k;
+    }
+    if(lane===lastLane&&r>.28)lane=(lane+1+Math.floor(rng()*(k-1)))%k;
+    // High note density: occasional skipped subdivisions create breathing room.
+    let probability=style==='jack'?.94:style==='tech'?.88:.82;
+    if(r>probability)continue;
+    notes.push({t,l:lane,h:0});
+    lastLane=lane;
+    // Chords and hand-switch bursts; avoid flooding every subdivision.
+    if((i%16===7||i%16===15)&&rng()<(style==='tech'?.72:.48)){
+      let second=(lane+1+Math.floor(rng()*(k-1)))%k;
+      notes.push({t,l:second,h:0});
+    }
+    if(k>=6&&i%32===23&&rng()<.35){
+      let third=(lane+1+Math.floor(rng()*(k-1)))%k;
+      if(!notes.some(n=>n.t===t&&n.l===third))notes.push({t,l:third,h:0});
+    }
+    // A few short holds for additional coordination, kept out of the densest bursts.
+    if(i%64===31&&rng()<.55)notes[notes.length-1].h=step*4;
+    phase++;
+  }
+  notes.sort((x,y)=>x.t-y.t||x.l-y.l);
+  return {name,artist,version,keys:k,bpm,diff,demo:true,original:true,notes};
+}
 const demos=[
-{name:'Neon Skyline',artist:'M.OCHU Originals',version:'4K Normal',keys:4,bpm:128,diff:3,demo:true,notes:makePattern(4,128,62,3)},
-{name:'Pixel Rush',artist:'M.OCHU Originals',version:'4K Hard',keys:4,bpm:174,diff:6,demo:true,notes:makePattern(4,174,88,6)},
-{name:'Crystal Echo',artist:'M.OCHU Originals',version:'7K Normal',keys:7,bpm:142,diff:5,demo:true,notes:makePattern(7,142,72,5)},
-{name:'Midnight Circuit',artist:'M.OCHU Originals',version:'5K Easy',keys:5,bpm:110,diff:2,demo:true,notes:makePattern(5,110,55,2)}
+ bossMap('NEON OVERDRIVE','M.OCHU Originals','4K · EXTREME',4,220,9.8,78,4812,'stair'),
+ bossMap('GLITCHFALL','M.OCHU Originals','5K · INSANE',5,238,10.7,82,8831,'tech'),
+ bossMap('CHROMATIC BREAKER','M.OCHU Originals','6K · EXTREME+',6,205,11.4,86,12991,'jack'),
+ bossMap('BLACKOUT PROTOCOL','M.OCHU Originals','7K · NIGHTMARE',7,230,12.2,90,77191,'tech'),
+ bossMap('FINAL COLLAPSE','M.OCHU Originals','8K · OVERKILL',8,245,13.4,95,99173,'jack')
 ];
-function makePattern(k,bpm,beats,diff){let a=[],step=60000/bpm/2;for(let i=0;i<beats*2;i++){if(Math.random()<Math.min(.88,.34+diff*.075)){let lane=Math.floor(Math.random()*k),hold=(diff>=4&&Math.random()<.12)?step*2:0;a.push({t:1000+i*step,l:lane,h:hold})}}return a}
 maps=[...demos];
 function toast(s){let t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,2200)}
 function view(id){views.forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='songs')renderSongs();if(id==='scores')renderScores();if(id==='editor')drawEditor()}
@@ -92,10 +129,20 @@ function resizeGame(){dpr=Math.min(devicePixelRatio||1,2);cw=canvas.clientWidth;
 function skin(){let s=$('skin').value;return s==='cyan'?['#5ce5ff','#b3f5ff']:s==='violet'?['#b28aff','#e2caff']:s==='classic'?['#f5f5f5','#b7b7b7']:s==='sunset'?['#ff9b54','#ffd18a']:s==='mint'?['#55e6b5','#b6ffe5']:['#ff66ad','#ffc3e0']}
 function roundedPath(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function pill(c,x,y,w,h,r,fill,stroke){roundedPath(c,x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
-function laneKeys(k){if(k===4)return ['D','F','J','K'];return Array.from({length:k},(_,i)=>String(i+1))}
+function laneKeys(k){if(k===4)return ['D','F','J','K'];return ['A','S','D','F','G','H','J','K'].slice(0,k)}
 function keyCodeFor(i,k){if(k===4)return keys[i];let arr=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK'];return arr[i]||'Digit'+(i+1)}
+function buildTouchKeys(k){
+ const wrap=$('touchkeys');wrap.innerHTML='';wrap.style.display='flex';
+ laneKeys(k).forEach((label,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label','Lane '+(i+1)+' '+label);
+  const down=e=>{e.preventDefault();e.stopPropagation();if(!game||game.paused||game.done)return;try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('down');game.held.add(i);pressLane(i)};
+  const up=e=>{e.preventDefault();e.stopPropagation();b.classList.remove('down');releaseLane(i)};
+  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  wrap.appendChild(b);
+ });
+}
 function startGame(m){if(game?.audio)try{game.audio.pause()}catch{};let now=performance.now();game={map:m,notes:m.notes.map(n=>({...n,hit:false,missed:false,started:false})),start:now,offset:+$('offset').value,scroll:+$('speed').value,score:0,combo:0,maxCombo:0,judged:0,earned:0,misses:0,hp:100,paused:false,judgeLabel:'READY',judgeUntil:0,done:false,held:new Set(),activeLong:new Map(),audio:null,audioStarted:false};if(m.audioURL){let a=new Audio(m.audioURL);a.volume=+$('volume').value/100;game.audio=a;a.play().then(()=>game.audioStarted=true).catch(()=>toast('Audio konnte nicht automatisch starten.'))}else if(m.audio&&customAudio){let a=new Audio(customAudio);a.volume=+$('volume').value/100;game.audio=a;a.play().catch(()=>{})}
-$('gTitle').textContent=m.name+' · '+m.keys+'K';$('gJudge').textContent='READY';$('keyHint').textContent=laneKeys(m.keys).join('   ');$('resultbox').style.display='none';$('gamehud').style.display='flex';$('gamecontrols').style.display='flex';$('pauseGame').textContent='Ⅱ';cancelAnimationFrame(raf);raf=requestAnimationFrame(gameLoop)}
+$('gTitle').textContent=m.name+' · '+m.keys+'K';$('gJudge').textContent='READY';$('keyHint').textContent='PC: '+laneKeys(m.keys).join('  ');buildTouchKeys(m.keys);$('resultbox').style.display='none';$('gamehud').style.display='flex';$('gamecontrols').style.display='flex';$('pauseGame').textContent='Ⅱ';cancelAnimationFrame(raf);requestAnimationFrame(()=>{resizeGame();raf=requestAnimationFrame(gameLoop)})}
 function targetY(){return ch*.82}function speedPx(){return Math.max(330,ch*.68)*game.scroll}
 function renderGame(now){if(!game)return;let k=game.map.keys,lw=Math.min(cw/k,112),left=(cw-lw*k)/2,y=targetY(),cols=skin();ctx.clearRect(0,0,cw,ch);ctx.fillStyle='#090911';ctx.fillRect(0,0,cw,ch);
 // Subtle lane panels and separators, with rounded playfield edges.
@@ -153,9 +200,9 @@ if(!game||game.paused)return;let k=game.map.keys;for(let i=0;i<k;i++)if(e.code==
 function keyup(e){if(!game)return;for(let i=0;i<game.map.keys;i++)if(e.code===keyCodeFor(i,game.map.keys)||e.code===keys[i])releaseLane(i)}
 addEventListener('keydown',keydown);addEventListener('keyup',keyup);
 const activePointers=new Map();canvas.addEventListener('pointerdown',e=>{if(!game||game.paused)return;const r=canvas.getBoundingClientRect(),k=game.map.keys,lw=Math.min(cw/k,112),left=(cw-lw*k)/2,l=Math.floor((e.clientX-r.left-left)/lw);if(l>=0&&l<k){e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}activePointers.set(e.pointerId,l);pressLane(l);game.held.add(l)}});function releasePointer(e){const l=activePointers.get(e.pointerId);if(l===undefined)return;activePointers.delete(e.pointerId);if(game&&!Array.from(activePointers.values()).includes(l))releaseLane(l)}canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);canvas.addEventListener('lostpointercapture',releasePointer);
-function finishGame(clear){if(!game||game.done)return;game.done=true;cancelAnimationFrame(raf);if(game.audio)game.audio.pause();let a=game.judged?game.earned/(game.judged*300)*100:0;let grade=a>=98?'SS':a>=95?'S':a>=90?'A':a>=80?'B':a>=70?'C':'D';$('resultTitle').textContent=grade+' RANK';$('resultText').innerHTML=`<b>${game.score.toLocaleString('de-DE')}</b> SCORE<br>${a.toFixed(2)}% ACCURACY<br>${game.maxCombo}x MAX COMBO<br>${game.misses} MISSES`;let records=[];try{records=JSON.parse(localStorage.getItem('mochuScores')||'[]')}catch{}records.push({name:game.map.name,score:game.score,acc:a,grade,date:new Date().toLocaleDateString()});records.sort((a,b)=>b.score-a.score);try{localStorage.setItem('mochuScores',JSON.stringify(records.slice(0,50)))}catch{toast('Scores können in diesem Browser nicht gespeichert werden.')} $('resultbox').style.display='grid'}
-function pauseGame(){if(!game||game.done)return;game.paused=!game.paused;if(game.paused){if(game.audio)game.audio.pause();$('pauseGame').textContent='▶';$('resultTitle').textContent='PAUSED';$('resultText').textContent='Spiel pausiert. Drücke ▶ zum Fortsetzen.';$('resultbox').style.display='grid';$('retry').style.display='none';$('resultMenu').textContent='RESUME'}else{if(game.audio)game.audio.play().catch(()=>{});game.start=performance.now()-game.start;$('resultbox').style.display='none';$('retry').style.display='';$('resultMenu').textContent='SONG SELECT';raf=requestAnimationFrame(gameLoop)}}
-$('pauseGame').onclick=pauseGame;$('retry').onclick=()=>{let m=game.map;startGame(m)};$('resultMenu').onclick=()=>{if(game?.paused){game.paused=false;if(game.audio)game.audio.play().catch(()=>{});$('resultbox').style.display='none';$('retry').style.display='';$('resultMenu').textContent='SONG SELECT';raf=requestAnimationFrame(gameLoop)}else{game=null;view('songs')}};$('gameBack').onclick=()=>{if(game?.audio)game.audio.pause();activePointers.clear();game=null;view('songs')};
+function finishGame(clear){if(!game||game.done)return;game.done=true;$('touchkeys').style.display='none';cancelAnimationFrame(raf);if(game.audio)game.audio.pause();let a=game.judged?game.earned/(game.judged*300)*100:0;let grade=a>=98?'SS':a>=95?'S':a>=90?'A':a>=80?'B':a>=70?'C':'D';$('resultTitle').textContent=grade+' RANK';$('resultText').innerHTML=`<b>${game.score.toLocaleString('de-DE')}</b> SCORE<br>${a.toFixed(2)}% ACCURACY<br>${game.maxCombo}x MAX COMBO<br>${game.misses} MISSES`;let records=[];try{records=JSON.parse(localStorage.getItem('mochuScores')||'[]')}catch{}records.push({name:game.map.name,score:game.score,acc:a,grade,date:new Date().toLocaleDateString()});records.sort((a,b)=>b.score-a.score);try{localStorage.setItem('mochuScores',JSON.stringify(records.slice(0,50)))}catch{toast('Scores können in diesem Browser nicht gespeichert werden.')} $('resultbox').style.display='grid'}
+function pauseGame(){if(!game||game.done)return;game.paused=!game.paused;if(game.paused){$('touchkeys').style.display='none';if(game.audio)game.audio.pause();$('pauseGame').textContent='▶';$('resultTitle').textContent='PAUSED';$('resultText').textContent='Spiel pausiert. Drücke ▶ zum Fortsetzen.';$('resultbox').style.display='grid';$('retry').style.display='none';$('resultMenu').textContent='RESUME'}else{$('touchkeys').style.display='flex';if(game.audio)game.audio.play().catch(()=>{});game.start=performance.now()-game.start;$('resultbox').style.display='none';$('retry').style.display='';$('resultMenu').textContent='SONG SELECT';raf=requestAnimationFrame(gameLoop)}}
+$('pauseGame').onclick=pauseGame;$('retry').onclick=()=>{let m=game.map;startGame(m)};$('resultMenu').onclick=()=>{if(game?.paused){game.paused=false;if(game.audio)game.audio.play().catch(()=>{});$('resultbox').style.display='none';$('retry').style.display='';$('resultMenu').textContent='SONG SELECT';raf=requestAnimationFrame(gameLoop)}else{game=null;view('songs')}};$('gameBack').onclick=()=>{if(game?.audio)game.audio.pause();activePointers.clear();$('touchkeys').style.display='none';game=null;view('songs')};
 function renderScores(){let a=[];try{a=JSON.parse(localStorage.getItem('mochuScores')||'[]')}catch{}$('scorelist').innerHTML=a.length?a.slice(0,20).map((r,i)=>`<div class="row" style="padding:8px;border-bottom:1px solid #ffffff14"><b>#${i+1}</b><span style="flex:1">${esc(r.name)}</span><b>${r.score.toLocaleString('de-DE')}</b><span class="muted">${r.acc.toFixed(2)}% · ${r.grade}</span></div>`).join(''):'Noch keine Scores gespeichert.'}
 $('clearScores').onclick=()=>{try{localStorage.removeItem('mochuScores')}catch{}renderScores()};$('clearMaps').onclick=()=>{maps=[...demos];selected=0;renderSongs();toast('Importierte Maps entfernt')};
 $('skin').onchange=e=>{let s=e.target.value,pal=s==='cyan'?['#5ce5ff','#b3f5ff']:s==='violet'?['#b28aff','#e2caff']:s==='classic'?['#f5f5f5','#b7b7b7']:s==='sunset'?['#ff9b54','#ffd18a']:s==='mint'?['#55e6b5','#b6ffe5']:['#ff66ad','#ffc3e0'];document.documentElement.style.setProperty('--accent',pal[0]);document.documentElement.style.setProperty('--accent2',pal[1])};
